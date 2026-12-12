@@ -1,5 +1,5 @@
 #! /usr/bin/env python3
-#! /usr/bin/env uv run  # available for uv-hosted projects 
+# ! /usr/bin/env uv run  # available for uv-hosted projects 
 
 """
 This script accesses one or more webMethods (wM) archive zip files located in the traditional <webmethods_home>/IntegrationServer/replicate/inbound directory on the host integration server's local filesystem, then imports the package into the integration server. The input file is a json-formatted list of webMethods zip files. A sample file is located in the GitHub project repository.
@@ -18,7 +18,10 @@ import sys
 
 import requests
 import urllib3
+from datetime import datetime
 from environs import env
+from wm_api_utils import get_reformatted_time
+import zoneinfo
 from requests.auth import HTTPBasicAuth
 
 
@@ -55,18 +58,26 @@ def integration_server_status(
 
             grammlog.info(
                 logger,
-                msg=f"The integration server, {target_server}, is up and passed all internal health checks."
+                msg=f"The integration server, {target_server}, is up and passed all internal health checks.",
+                details={"wm_formatted_time": get_reformatted_time(custom_time_format),
+                         }
             )
 
             return True
         elif response.status_code == 503:
             print(
-                f"The integration server, {target_server}, responded with a Status Code {response.status_code}, indicating one or  more health indicator down. Please check the integration server and retry the operation."
+                f"The integration server, {target_server}, responded with a Status Code {response.status_code}, "
+                f"indicating one or more health indicators down. Please check the integration server and retry the "
+                f"operation."
             )
 
             grammlog.warning(
                 logger,
-                msg=f"The integration server, {target_server}, responded with a Status Code {response.status_code}, indicating one or  more health indicator down. Please check the integration server and retry the operation."
+                msg=f"The integration server, {target_server}, responded with a Status Code {response.status_code}, "
+                    f"indicating one or more health indicators down. Please check the integration server and retry "
+                    f"the operation.",
+                details={"wm_formatted_time": get_reformatted_time(custom_time_format),
+                         }
             )
 
             return False
@@ -76,7 +87,9 @@ def integration_server_status(
 
         grammlog.error(
             logger,
-            msg=f"Could not connect to {target_server}. Error: {e}."
+            msg=f"Could not connect to {target_server}. Error: {e}.",
+            details={"wm_formatted_time": get_reformatted_time(custom_time_format),
+                     }
         )
 
         return False
@@ -127,7 +140,9 @@ def import_webmethods_package(
 
             grammlog.info(
                 logger,
-                msg=f"{wm_success_message}"
+                msg=f"{wm_success_message}",
+                details={"wm_formatted_time": get_reformatted_time(custom_time_format),
+                         }
             )
 
             return True, wm_package_archive_file_name, wm_success_message
@@ -148,7 +163,9 @@ def import_webmethods_package(
 
                 grammlog.error(
                     logger,
-                    msg=f"Import failed. On attempting the import, received {wm_error}."
+                    msg=f"Import failed. On attempting the import, received {wm_error}.",
+                    details={"wm_formatted_time": get_reformatted_time(custom_time_format),
+                             }
                 )
 
                 return False, wm_package, f"(FAILED) {wm_error}"
@@ -160,7 +177,9 @@ def import_webmethods_package(
 
                 grammlog.warning(
                     logger,
-                    msg=f"Mal-formed json value error, Error: {e}."
+                    msg=f"Mal-formed json value error, Error: {e}.",
+                    details={"wm_formatted_time": get_reformatted_time(custom_time_format),
+                             }
                 )
 
                 sys.exit(1)
@@ -172,7 +191,10 @@ def import_webmethods_package(
 
             grammlog.error(
                 logger,
-                msg=f"Import problem due to unknown error, Status code {response.status_code} for {package_name['name']} import."
+                msg=f"Import problem due to unknown error, Status code {response.status_code} for {package_name['name']}"
+                    f" import. ",
+                details={"wm_formatted_time": get_reformatted_time(custom_time_format),
+                         }
             )
 
             print()
@@ -189,7 +211,9 @@ def import_webmethods_package(
 
         grammlog.error(
             logger,
-            msg=f"http import request failed for {package_name['name']}: {e}."
+            msg=f"http import request failed for {package_name['name']}: {e}.",
+                details={"wm_formatted_time": get_reformatted_time(custom_time_format),
+                         }
         )
 
         return (
@@ -235,7 +259,9 @@ def verify_package_import(session, integration_server, port, package_name, proto
 
                 grammlog.info(
                     logger,
-                    msg=f"Package {wm_package_name} is Active and Enabled.."
+                    msg=f"Package {wm_package_name} is Active and Enabled..",
+                    details={"wm_formatted_time": get_reformatted_time(custom_time_format),
+                             }
                 )
 
                 return (
@@ -249,7 +275,9 @@ def verify_package_import(session, integration_server, port, package_name, proto
 
                 grammlog.warning(
                     logger,
-                    msg=f"Package {wm_package_name} is INACTIVE or DISABLED.."
+                    msg=f"Package {wm_package_name} is INACTIVE or DISABLED.",
+                    details={"wm_formatted_time": get_reformatted_time(custom_time_format),
+                             }
                 )
 
                 return (
@@ -264,6 +292,8 @@ def verify_package_import(session, integration_server, port, package_name, proto
                 grammlog.warning(
                     logger,
                     msg=f"Failed to run verification for {wm_package_name}, package not found.",
+                    details={"wm_formatted_time": get_reformatted_time(custom_time_format),
+                             }
                 )
 
                 return False, wm_package_name, f"(Warning)  {wm_package_name} not found."
@@ -275,11 +305,20 @@ def verify_package_import(session, integration_server, port, package_name, proto
 
         grammlog.error(
             logger,
-            msg=f"Failed to run package verification for {wm_package_name}: Status Code: {response.status_code}.",
-            err=e,
+            msg=f"Failed to run package verification for {wm_package_name}: Status Code: {response.status_code}. Error:"
+                f" {e}",
+                details={"wm_formatted_time": get_reformatted_time(custom_time_format),
+                         }
         )
 
         return False
+
+
+# def get_current_time_str():
+#     # Gets local time with your specific format and time zone suffix
+#     tz = zoneinfo.ZoneInfo("America/Chicago")  # "CST" / "CDT" dynamic resolution
+#     now = datetime.now(tz)
+#     return now.strftime("%Y-%m-%d %H:%M:%S %Z")
 
 
 # ==========================================
@@ -302,6 +341,7 @@ if __name__ == "__main__":
 
     auth_user = env.str("AUTH_USER")
     auth_passwd = env.str("AUTH_PASSWD")
+    custom_time_format = env.str("CUSTOM_TIME_FORMAT")
     debug = env.bool("DEBUG", default=False)
     protocol = env.str("PROTOCOL", default="https")
     port = env.int("PORT", default=5543)
@@ -310,8 +350,12 @@ if __name__ == "__main__":
     app_log_directory = env.str("APP_LOG_DIRECTORY")
 
     parser = argparse.ArgumentParser(description="webMethods api import automation script")
-    parser.add_argument("-i", "--import_file", required=True, help="Name of the file containing the files to be imported. Note the archive zip files must be located in the replicate/inbound directory.")
-    parser.add_argument("-l", "--log_directory", help="Log directory location, where if no directory is provided, the process uses the APP_LOG_DIRECTORY value in the <project_home>/conf/wm_api_example.cnf file.")
+    parser.add_argument("-i", "--import_file", required=True,
+                        help="Name of the file containing the files to be imported. Note the archive zip files must "
+                             "be located in the replicate/inbound directory.") 
+    parser.add_argument("-l", "--log_directory",
+                        help="Log directory location, where if no directory is provided, the process uses the "
+                             "APP_LOG_DIRECTORY value in the <project_home>/conf/wm_api_example.cnf file.")
 
     args = parser.parse_args()
 
@@ -341,6 +385,8 @@ if __name__ == "__main__":
     grammlog.info(
         logger,
         msg=f"Starting the webMethods package import process for {len(packages_to_import)} package(s).",
+        details={"wm_formatted_time": get_reformatted_time(custom_time_format),
+                 }
     )
 
     # --- STEP 1: Standalone integration server pre-import check ---
@@ -359,13 +405,15 @@ if __name__ == "__main__":
 
         grammlog.error(
             logger,
-            msg="The integration server health check failed.",
+            msg="The integration server health check failed, ending the webMethods package import process prematurely.",
+            details={"wm_formatted_time": get_reformatted_time(custom_time_format),
+                     }
         )
 
-        grammlog.info(
-            logger,
-            msg="Ending the webMethods package import process prematurely.",
-        )
+        # grammlog.info(
+        #     logger,
+        #     msg="Ending the webMethods package import process prematurely.",
+        # )
 
         sys.exit(1)
 
@@ -376,7 +424,9 @@ if __name__ == "__main__":
 
     grammlog.info(
         logger,
-        msg=f"Importing {logger_import_file_string.rstrip(' ,')}."
+        msg=f"Importing {logger_import_file_string.rstrip(' ,')}.",
+        details={"wm_formatted_time": get_reformatted_time(custom_time_format),
+                 }
     )
 
     try:
@@ -410,18 +460,22 @@ if __name__ == "__main__":
 
             grammlog.warning(
                 logger,
-                msg=f"The import process ran to completion, but one or more packages were not verified."
+                msg=f"The import process ran to completion, but one or more packages were not verified.",
+                details = {"wm_formatted_time": get_reformatted_time(custom_time_format),
+                           }
             )
 
         elif len(post_verification_dict) < len(packages_to_import):
             print(
-                "\nThe import process ran to completion, but one or more packages were not verified. Please check the"
-                " stdout results and review the following for summary results:\n"
+                "\nThe import process ran to completion, but one or more packages were not verified. Please check"
+                " stdout, the log file, and review the following summary results if available:\n"
             )
 
             grammlog.warning(
                 logger,
-                msg=f"The import process ran to completion, but one or more packages were not verified."
+                msg=f"The import process ran to completion, but one or more packages were not verified.",
+                details = {"wm_formatted_time": get_reformatted_time(custom_time_format),
+                           }
             )
 
         else:
@@ -431,7 +485,9 @@ if __name__ == "__main__":
 
             grammlog.info(
                 logger,
-                msg=f"All pipeline tasks ran to completion."
+                msg=f"All pipeline tasks ran to completion.",
+                details={"wm_formatted_time": get_reformatted_time(custom_time_format),
+                         }
             )
 
         for key, value in post_import_dict.items():
@@ -444,7 +500,9 @@ if __name__ == "__main__":
     finally:
         grammlog.info(
             logger,
-            msg=f"Ending the webMethods package import process."
+            msg=f"Ending the webMethods package import process.",
+            details={"wm_formatted_time": get_reformatted_time(custom_time_format),
+                     }
         )
         session.close()
         sys.exit(0)

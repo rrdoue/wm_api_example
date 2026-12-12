@@ -1,27 +1,35 @@
 # Sample .env file for environmental variables, usually constants.
 # Note this is not a standard naming convention for environmental variable files in 
 #   Python.
-# Note also the location of this file is also not a standard convention.
-# Note the real password is in 1password :)
+# Note also the location and name of this file is a not a standard Python convention.
+# Note the real password is in a password manager.
 
+# The log directory location used in the grammlog package. The log directory can also be set at the command line, which
+#   overrides this value. The grammlog default is not used. Reference the documentation in wmapi_import_packages_ai.py.
 APP_LOG_DIRECTORY=/Users/rrdoue/Documents/applications/webmethods/wm_api_example/logs
 # Add the authenticated and authorized user for integration server web-based access. The 
-#   user is a member of the Administrators group.
+#   user should be a member of the Administrators group.
 AUTH_USER=webmethods_user
 # Add the user's credentials
 AUTH_PASSWD=password123
 # Debug should be a boolean value, for example, True or False
-DEBUG=True
-# Set the import directory for the webMethods zip files. The script will look for the 
-#   zip archive files in the import source, which can be a different location than the 
-#   inbound directory.
+DEBUG=False
+# Set the import directory for the webMethods zip files. Note these are not yet used, that is, the script does not 
+#   reference or use these values. The package import process uses the default import source on the integration server 
+#   listed here.
 IMPORT_SOURCE=/Applications/wMServiceDesigner/IntegrationServer/replicate/inbound
 INBOUND_DIRECTORY=/Applications/wMServiceDesigner/IntegrationServer/replicate/inbound
+# Optional json formatted time field for more human readable dates and times, especially for converting the default unix
+#   timestamp into a format consistent with other application logging functionality. The default, WM_LOG_FORMAT, 
+#   matches the standard webMethods integration server datetime format, and the other option is ISO_8601_TIME_FORMAT, an
+#   ISO 8601 format without the fractional or microseconds remainder. Reference the get_reformatted_time function in 
+#   wm_api_utils.py.
+CUSTOM_TIME_FORMAT=WM_LOG_FORMAT
 # http protocol
 PROTOCOL=https
 # http port
 PORT=5543
-INTEGRATION_SERVER=rogers-mcp
+INTEGRATION_SERVER=localhost
 # Fail integration server status check on expired SSL certificate. Setting this to False 
 #   will generate a warning from the urllib3 module.  Setting this to True will cause the 
 #   status check to exit.
