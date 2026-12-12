@@ -10,7 +10,7 @@ We realize this is a minimal ci/cd process just having a Python file that import
 
 Note we are running the integration server included in webMethods Service Designer, so use <service_designer_home> as the base webMethods location. This location differs from the more usual <webmethods_home> identifier for server-based on-premise installations. <project_home> is the directory containing the GitHub project, typically wm_api_example for this project.
 
-The project assumes basic Python experience and little or no webMethods experience.
+The project assumes limited Python experience and little or no webMethods experience.
 
 ## Features
 
@@ -34,9 +34,7 @@ Informational progress lines printed to stdout and written to the log file. A su
 
 This project requires a running webMethods integration server. For those who are more Python oriented, Integration Server is part of a larger suite of IBM applications where functionality is now primarily hosted as a cloud offering. Integration Server is available as part of an IBM TechXchange Service Designer Community release as mentioned in the overview. The application has undergone some modernization, marketed as a microservices platform for use in containers.
 
-With that short introduction, running the Python script without connecting to an integration server produces a failed health check error and exits. The integration server installation is documented in more detail for beginners in the next paragraph requiring an IBM login id, a download, and quick installation, then starting the integration server at a minimum.
-
-Another Python/webMethods project goes into further detail of what we just described, plus some tips on using the web-based Administrator application. See [about_webMethods](https://github.com/rrdoue/fastapi_exp/blob/main/z_non-python_resources/webmethods/about_webMethods.md) for suggestions on installing and configuring Integration Server and working with webMethods packages. For the purposes of this project, start near the top of the document and read or execute the following sections:
+The integration server installation is documented in more detail for beginners in another Python/webMethods project, requiring an IBM login id, a download, and quick installation, then starting the integration server at a minimum. The other project also includes some tips on using the web-based Administrator application. See [about_webMethods](https://github.com/rrdoue/fastapi_exp/blob/main/z_non-python_resources/webmethods/about_webMethods.md) for suggestions on installing and configuring Integration Server and working with webMethods packages. For the purposes of this project, start near the top of the document and read or execute the following sections:
 
 - Precautionary Note
 - Accessing and Downloading webMethods Integration Server
@@ -49,9 +47,9 @@ Upon completion of all the above sections, go to the end of the about_webmethods
 
 Note this import script is an automated version of the about_webMethods section [Manual Package Import Option](https://github.com/rrdoue/fastapi_exp/blob/main/z_non-python_resources/webmethods/about_webMethods.md#manual-package-import-option).
 
-## Python Dependencies
+## Python Dependencies (assumes Python is installed)
 
-- Python 3.10+ (assumes Python is installed)
+- Python 3.10+
 - environs
 - grammlog (for logging)
 - requests (for http calls to the webMethods integration server)
@@ -59,11 +57,11 @@ Note this import script is an automated version of the about_webMethods section 
 
 ## webMethods Integration Server Dependencies
 
-- Version 10.15+ due to the health check implementation
+- Version 10.15+ (due to the health check implementation)
 
 ## wm_api_example Code Installation
 
-These instructions are provided for setting up the project to run in an IDE or command line terminal using any editor. We'll leave a package on Test PyPI open for consideration. We're attempting to cover both Python and Astral uv virtual environments, since one has been standard for some time and the other is a recent alternative. Note the `$` character is a sample command line prompt. Your prompt in terminal, dos, or PowerShell is probably different.
+These instructions are provided for setting up the project to run in an IDE or command line terminal using any editor. We'll leave a package on Test PyPI open for consideration. We're attempting to cover both the Python and Astral uv virtual environments, since one has been standard for some time and the other is a recent alternative. Note the `$` character is a sample command line prompt. Your prompt in terminal, dos, or PowerShell is probably different.
 
 ### git Reference (assumes git is installed)
 
@@ -83,7 +81,7 @@ Clone the repository using SSH or download the zip file.
 
 ```bash
 # Clone the repository from GitHub
-$ cd to/desired/file_system/location
+$ cd to/the/desired/file_system/location
 $ git clone git@github.com:rrdoue/wm_api_example.git
 $ cd wm_api_example
 ```
@@ -92,13 +90,13 @@ $ cd wm_api_example
 
 ```bash
 # Download the repository file from GitHub using a browser or another method, then unzip the file into the desired directory. Note the download defaults to wm_api_example-main. After unzipping the file, one can rename the resulting directory if you want to copy and paste the instructions here more easily.
-$ cd to/desired/file_system/location
+$ cd to/the/desired/file_system/location
 $ unzip wm_api_example-main.zip
 $ mv wm_api_example-main wm_api_example
 $ cd wm_api_example
 ```
 
-### Set Up a Project Using uv or Python Virtual Environment
+### Advantages of Setting Up a Project Using a uv or Python Virtual Environment
 
 - Otherwise one has to add required packages to your default Python installation
 - Allows one to remove the installation easily just by deleting the directory
@@ -118,7 +116,7 @@ $ uv sync
 $ cd to/wm_api_example
 # create and activate a virtual environment
 $ python -m venv .venv
-# On Windows, use .venv\Scripts\activate, although PowerShell uses .venv\Scripts\a\Activate.ps1 
+# On Windows, use .venv\Scripts\activate.bat, although PowerShell uses .venv\Scripts\Activate.ps1 
 $ source .venv/bin/activate
 
 # install dependencies
@@ -127,7 +125,7 @@ pip install -r requirements.txt
 # install the package in development mode, enabling one to use file changes more easily
 $ pip install -e .
 
-# The shutdown command for the virtual environment for all OSs and environment managers
+# The .venv shutdown command for the virtual environment for all OSs and environment managers
 $ deactivate
 ```
 
@@ -161,7 +159,7 @@ Using the sample configuration file in `<project_home>/src/wm_api_example/conf`,
 - AUTH_PASSWD
 - INTEGRATION_SERVER
 
-then save the file as `wm_api_example.cnf`. As a reminder, the instructions just before this section recommended some entries in the project's `.gitignore` file to avoid versioning the file in source control.
+then save the file as `wm_api_example.cnf`. As a reminder, the instructions just before this section recommended some entries in the project's `.gitignore` file to minimize the chance of versioning the file in source control.
 
 #### Set Up the Processing Files
 
@@ -196,10 +194,11 @@ $ uv run src/wm_api_example/wmapi_import_packages_ai.py -i path/to/wm-import-fil
 
 # Python project environment
 $ cd to/wm_api_example
+# add an optional -l /path/to/log/directory to override the config file APP_LOG_DIRECTORY value
 $ src/wm_api_example/wmapi_import_packages_ai.py -i path/to/wm-import-files-metadata.json
 ```
 
-As a note, when executing the import process in a uv-controlled project, one can delete the first line of the Python file, `#! /usr/bin/env python3`, then save and execute the process with the following:
+As a note, when executing the import process in a uv-controlled project, one can delete the first line of the Python file, `#! /usr/bin/env python3`, save the file, and execute the process with the following:
 
 ```bash
 # uv project environment
@@ -207,7 +206,7 @@ $ cd to/wm_api_example
 $ src/wm_api_example/wmapi_import_packages_ai.py -i path/to/wm-import-files-metadata.json
 ```
 
-[Trey Hunner](https://www.pythonmorsels.com/) has more suggestions for making uv-managed project executable files easier to run.
+This allows one to leave off the `uv run ` prefix. [Trey Hunner](https://www.pythonmorsels.com/) has more suggestions for making uv-managed project executable files easier to run.
 
 ## Return to Other Projects
 
